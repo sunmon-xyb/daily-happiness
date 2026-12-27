@@ -1,17 +1,25 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17111d">
-<title>平日快乐 · 现场影像</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1c1210">
+<title>就在日落以后 · 现场影像</title>
 <link rel="stylesheet" href="site.css">
 <script defer src="site.js"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="#home"><span class="sun"></span>平日快乐</a><nav><a href="#watch">现场</a><a href="#gallery">影像</a></nav></header>
+<header class="top"><a class="brand" href="#home"><span class="sun"></span>就在日落以后</a><nav><a href="#songs">歌单</a><a href="#gallery">影像</a></nav></header>
 <main id="home">
-<section class="hero"><div class="hero-bg"></div><div class="hero-inner"><p class="lead">孙燕姿 · 现场影像</p><h1>平日快乐</h1><a class="hero-link" href="#watch"><span>▶</span>开始播放</a></div></section>
 
-<section id="watch" class="section">
+<section class="hero">
+<div class="hero-bg"></div>
+<div class="hero-inner">
+<p class="lead">孙燕姿 · 巡回演唱会</p>
+<h1>就在日落以后</h1>
+<a class="hero-link" href="#songs"><span>▶</span>开始播放</a>
+</div>
+</section>
+
+<section id="songs" class="section">
 <div class="screen"><video id="player" controls playsinline webkit-playsinline x5-playsinline preload="none" poster="photos/hero.jpg" aria-label="现场视频"></video></div>
 <div class="bar"><h2 id="song-title">平日快乐</h2><span id="song-city" class="chip">南京 10.26</span><a id="download" class="dl" href="media/daily-mobile.mp4" download="平日快乐-南京现场.mp4">下载</a></div>
 <p class="video-status" id="video-status" role="status"></p>
@@ -24,8 +32,8 @@
 <div class="gallery"><button class="photo tall" data-photo="photos/nanjing-close.jpg"><img src="photos/nanjing-close.jpg" alt="南京现场近景" loading="lazy"></button><button class="photo" data-photo="photos/nanjing-lights.jpg"><img src="photos/nanjing-lights.jpg" alt="南京现场舞台" loading="lazy"></button><button class="photo" data-photo="photos/nanjing-finale.jpg"><img src="photos/nanjing-finale.jpg" alt="南京演唱会全景" loading="lazy"></button></div>
 </section>
 
-<section class="note"><span class="sun big"></span><h2>愿你，平日快乐</h2></section>
+<section class="note"><span class="sun big"></span><h2>就在日落以后</h2><p>愿你，平日快乐。</p></section>
 </main>
-<footer>平日快乐 · 音乐记忆馆</footer>
+<footer>现场影像 · 歌迷自制</footer>
 <dialog id="lightbox"><button id="close-photo" aria-label="关闭">×</button><img id="photo-large" alt="现场照片"><a id="save-photo" class="dl" download>保存图片</a></dialog>
 </body></html>

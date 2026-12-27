@@ -1,8 +1,8 @@
 const tracks=[
- {id:'daily',title:'平日快乐',city:'南京 10.26',file:'media/daily-mobile.mp4',poster:'photos/hero.jpg',save:'平日快乐-南京现场.mp4',lyrics:true},
- {id:'moment',title:'The Moment',city:'香港红磡',file:'media/the-moment.mp4',poster:'photos/moment.jpg',save:'The-Moment-香港红磡.mp4'},
- {id:'meet',title:'遇见',city:'香港',file:'media/meet.mp4',poster:'photos/meet.jpg',save:'遇见-香港.mp4'},
- {id:'lyrics',title:'平日快乐 · 歌词版',city:'混剪',file:'media/daily-lyrics.mp4',poster:'photos/daily-lyrics.jpg',save:'平日快乐-歌词版.mp4'}
+ {id:'daily',title:'平日快乐',city:'南京 10.26',duration:'4:40',file:'media/daily-mobile.mp4',poster:'photos/hero.jpg',save:'平日快乐-南京现场.mp4',lyrics:true},
+ {id:'rain',title:'雨天',city:'广州 11.29',duration:'3:54',file:'media/rain.mp4',poster:'photos/rain.jpg',save:'雨天-广州现场.mp4'},
+ {id:'moment',title:'The Moment',city:'香港红磡',duration:'5:51',file:'media/the-moment.mp4',poster:'photos/moment.jpg',save:'The-Moment-香港红磡.mp4'},
+ {id:'meet',title:'遇见',city:'香港',duration:'3:07',file:'media/meet.mp4',poster:'photos/meet.jpg',save:'遇见-香港.mp4'}
 ];
 const $=s=>document.querySelector(s), video=$('#player'), status=$('#video-status'), dl=$('#download');
 const FAST_HOST='https://daily-happiness.traesite.cn';
@@ -16,11 +16,14 @@ function renderTracks(){
     const b=document.createElement('button');
     b.className='track'+(t.id===current.id?' active':'');
     b.setAttribute('aria-pressed',String(t.id===current.id));
+    const cover=document.createElement('span'); cover.className='cover';
     const im=document.createElement('img'); im.src=t.poster; im.alt=''; im.loading='lazy';
+    const time=document.createElement('span'); time.className='time'; time.textContent=t.duration;
+    cover.append(im,time);
     const info=document.createElement('span'); info.className='info';
     const name=document.createElement('b'); name.textContent=t.title;
     const city=document.createElement('span'); city.className='chip'; city.textContent=t.city;
-    info.append(name,city); b.append(im,info);
+    info.append(name,city); b.append(cover,info);
     b.addEventListener('click',()=>{selectTrack(t);document.querySelector('.screen').scrollIntoView({behavior:'smooth',block:'center'});});
     root.append(b);
   }
