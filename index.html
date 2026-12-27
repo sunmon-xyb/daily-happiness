@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>平日快乐 · 孙燕姿南京现场</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#16111b;color:#fff4e4;font-family:system-ui,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center}main{width:min(94vw,1120px);padding:32px 0 48px;text-align:center}h1{font-size:clamp(2rem,6vw,3.5rem);font-family:serif;letter-spacing:.12em;margin:0 0 8px}p{color:#d2b8ab;margin:0 0 26px}video{background:#000;display:block;width:100%;border-radius:14px;aspect-ratio:16/9;box-shadow:0 22px 90px #0007}#status{font-size:.9rem;margin:14px auto;color:#c9b5a9;max-width:90%}a{color:#e8bc91}
+</style></head><body><main><h1>平日快乐</h1><p>孙燕姿 · 10.26 南京现场</p><video id="player" controls playsinline preload="metadata" poster="poster.jpg"></video><div id="status">4K 输出 · 双机位近景增强版</div></main>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
+<script>
+const v=document.getElementById('player'),s=document.getElementById('status');
+const source='video/index.m3u8';
+if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=source}
+else if(window.Hls&&Hls.isSupported()){const h=new Hls({maxBufferLength:20});h.loadSource(source);h.attachMedia(v);h.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)s.textContent='播放加载失败，请检查网络并刷新页面。'})}
+else{s.textContent='此浏览器不支持在线播放，请使用 Safari、Chrome 或 Edge。'}
+v.addEventListener('error',()=>{s.textContent='视频加载失败，请检查网络后刷新。'});
+</script></body></html>
