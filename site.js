@@ -5,7 +5,10 @@ const tracks=[
  {id:'lyrics',title:'平日快乐 · 歌词版',city:'混剪',file:'media/daily-lyrics.mp4',poster:'photos/daily-lyrics.jpg',save:'平日快乐-歌词版.mp4'}
 ];
 const $=s=>document.querySelector(s), video=$('#player'), status=$('#video-status'), dl=$('#download');
-let current=tracks[0], rows=[], version=0;
+const FAST_HOST='https://daily-happiness.traesite.cn';
+const BASE=location.hostname.endsWith('github.io')?FAST_HOST:'';
+const fileUrl=f=>BASE+'/'+f;
+let current=tracks[0], rows=[], version=0, fellBack=false;
 
 function renderTracks(){
   const root=$('#tracks'); root.replaceChildren();
@@ -24,10 +27,10 @@ function renderTracks(){
 }
 
 function loadSource(){
-  const id=++version;
+  const id=++version; fellBack=false;
   video.pause(); video.removeAttribute('src'); video.poster=current.poster; video.load();
   status.textContent='';
-  video.src=current.file; video.load();
+  video.src=fileUrl(current.file); video.load();
   video.addEventListener('loadedmetadata',()=>{if(id===version)status.textContent='';},{once:true});
 }
 
@@ -35,7 +38,7 @@ function selectTrack(t){
   current=t;
   $('#song-title').textContent=t.title;
   $('#song-city').textContent=t.city;
-  dl.href=t.file; dl.setAttribute('download',t.save);
+  dl.href=fileUrl(t.file); dl.setAttribute('download',t.save);
   $('#lyric-line').textContent=t.lyrics?'点击播放':'';
   $('#lyric-next').textContent='';
   renderTracks(); loadSource();
@@ -53,7 +56,11 @@ function updateLyric(){
 video.addEventListener('timeupdate',updateLyric);
 video.addEventListener('playing',()=>{status.textContent='';});
 video.addEventListener('waiting',()=>{status.textContent='缓冲中…';});
-video.addEventListener('error',()=>{if(video.getAttribute('src'))status.textContent='视频加载失败，请检查网络后重试。';});
+video.addEventListener('error',()=>{
+  if(!video.getAttribute('src'))return;
+  if(BASE&&!fellBack){fellBack=true;status.textContent='';video.src=current.file;video.load();return;}
+  status.textContent='视频加载失败，请检查网络后重试。';
+});
 
 fetch('lyrics.json').then(r=>r.json()).then(d=>{rows=d;updateLyric();}).catch(()=>{});
 
