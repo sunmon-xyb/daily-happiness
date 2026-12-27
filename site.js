@@ -1,16 +1,71 @@
 const tracks=[
- {id:'daily',title:'平日快乐',meta:'南京 · 双机位舒缓剪辑',duration:'4:40',file:'media/daily-mobile.mp4',poster:'photos/hero.jpg',lyrics:true},
- {id:'moment',title:'The Moment',meta:'香港红磡 · 讲话与完整现场 · 简体字幕',duration:'5:51',file:'media/the-moment.mp4',poster:'photos/moment.jpg',burned:true},
- {id:'lyrics',title:'平日快乐',meta:'演唱会混剪 · 简体行楷歌词版',duration:'4:47',file:'media/daily-lyrics.mp4',poster:'photos/daily-lyrics.jpg',burned:true}
-,
- {id:'meet',title:'遇见',meta:'香港站 · 章节剪辑',duration:'3:07',file:'media/meet.mp4',poster:'photos/meet.jpg'}
+ {id:'daily',title:'平日快乐',city:'南京 10.26',file:'media/daily-mobile.mp4',poster:'photos/hero.jpg',save:'平日快乐-南京现场.mp4',lyrics:true},
+ {id:'moment',title:'The Moment',city:'香港红磡',file:'media/the-moment.mp4',poster:'photos/moment.jpg',save:'The-Moment-香港红磡.mp4'},
+ {id:'meet',title:'遇见',city:'香港',file:'media/meet.mp4',poster:'photos/meet.jpg',save:'遇见-香港.mp4'},
+ {id:'lyrics',title:'平日快乐 · 歌词版',city:'混剪',file:'media/daily-lyrics.mp4',poster:'photos/daily-lyrics.jpg',save:'平日快乐-歌词版.mp4'}
 ];
-const $=s=>document.querySelector(s), video=$('#player'), playButton=$('#play-button'), status=$('#video-status');
+const $=s=>document.querySelector(s), video=$('#player'), status=$('#video-status'), dl=$('#download');
 let current=tracks[0], rows=[], version=0;
-function attemptPlay(){video.play().then(()=>{playButton.hidden=true;status.textContent='';}).catch(()=>{playButton.hidden=false;status.textContent='手机浏览器可能阻止自动播放，点击即可开始。';});}
-function renderTracks(){const root=$('#tracks');root.replaceChildren();for(const t of tracks){let b=document.createElement('button');b.className='track'+(t.id===current.id?' active':'');b.setAttribute('aria-pressed',String(t.id===current.id));let im=document.createElement('img');im.src=t.poster;im.alt='';let inf=document.createElement('span');inf.className='info';let name=document.createElement('b');name.textContent=t.title;let sub=document.createElement('small');sub.textContent=t.meta+' · '+t.duration;inf.append(name,sub);let arrow=document.createElement('span');arrow.className='play-indicator';arrow.textContent=t.id===current.id?'♪':'▶';b.append(im,inf,arrow);b.addEventListener('click',()=>{selectTrack(t);$('#watch').scrollIntoView({behavior:'smooth'});});root.append(b)}$('#count').textContent=tracks.length+' 部现场作品'}
-function loadSource(resume=0,autoplay=true){let id=++version;video.pause();video.removeAttribute('src');video.poster=current.poster;video.load();status.textContent='正在加载…';playButton.hidden=true;const ready=()=>{if(id!==version)return;if(resume>0&&Number.isFinite(video.duration))video.currentTime=Math.min(resume,video.duration-.1);if(autoplay)attemptPlay();else status.textContent='点击播放按钮开始。'};video.addEventListener('loadedmetadata',ready,{once:true});video.src=current.file;video.load();}
-function selectTrack(t){current=t;$('#song-title').textContent=t.title;$('#song-meta').textContent=t.meta;$('#lyric-kind').textContent=t.lyrics?'简体 · 自动对齐（可能有时差）':t.burned?'简体字幕见视频':'现场';$('#lyric-line').textContent=t.burned?'简体字幕随视频呈现。':'让音乐回到日常。';$('#lyric-next').textContent='';renderTracks();loadSource();}
-function updateLyric(){if(!current.lyrics||!rows.length)return;const t=video.currentTime;let i=rows.findIndex(r=>t>=r[0]&&t<r[1]);$('#lyric-line').textContent=i>=0?rows[i][2]:'♪';let n=i>=0?rows[i+1]:rows.find(r=>r[0]>t);$('#lyric-next').textContent=n?n[2]:'';}
-video.addEventListener('timeupdate',updateLyric);video.addEventListener('playing',()=>{playButton.hidden=true;status.textContent=''});video.addEventListener('error',()=>{if(video.getAttribute('src')){status.textContent='视频暂时无法加载，请检查网络后重试。';playButton.hidden=false}});playButton.addEventListener('click',attemptPlay);fetch('lyrics.json').then(r=>r.json()).then(data=>{rows=data;updateLyric()}).catch(()=>{$('#lyric-kind').textContent='歌词版可在曲目列表选择'});for(const p of document.querySelectorAll('[data-photo]')){p.addEventListener('click',()=>{$('#photo-large').src=p.dataset.photo;$('#lightbox').showModal()})}$('#close-photo').onclick=()=>$('#lightbox').close();$('#lightbox').onclick=e=>{if(e.target===$('#lightbox'))$('#lightbox').close()};selectTrack(tracks[0]);
 
+function renderTracks(){
+  const root=$('#tracks'); root.replaceChildren();
+  for(const t of tracks){
+    const b=document.createElement('button');
+    b.className='track'+(t.id===current.id?' active':'');
+    b.setAttribute('aria-pressed',String(t.id===current.id));
+    const im=document.createElement('img'); im.src=t.poster; im.alt=''; im.loading='lazy';
+    const info=document.createElement('span'); info.className='info';
+    const name=document.createElement('b'); name.textContent=t.title;
+    const city=document.createElement('span'); city.className='chip'; city.textContent=t.city;
+    info.append(name,city); b.append(im,info);
+    b.addEventListener('click',()=>{selectTrack(t);document.querySelector('.screen').scrollIntoView({behavior:'smooth',block:'center'});});
+    root.append(b);
+  }
+}
+
+function loadSource(){
+  const id=++version;
+  video.pause(); video.removeAttribute('src'); video.poster=current.poster; video.load();
+  status.textContent='';
+  video.src=current.file; video.load();
+  video.addEventListener('loadedmetadata',()=>{if(id===version)status.textContent='';},{once:true});
+}
+
+function selectTrack(t){
+  current=t;
+  $('#song-title').textContent=t.title;
+  $('#song-city').textContent=t.city;
+  dl.href=t.file; dl.setAttribute('download',t.save);
+  $('#lyric-line').textContent=t.lyrics?'点击播放':'';
+  $('#lyric-next').textContent='';
+  renderTracks(); loadSource();
+}
+
+function updateLyric(){
+  if(!current.lyrics||!rows.length)return;
+  const t=video.currentTime;
+  const i=rows.findIndex(r=>t>=r[0]&&t<r[1]);
+  $('#lyric-line').textContent=i>=0?rows[i][2]:'♪';
+  const n=i>=0?rows[i+1]:rows.find(r=>r[0]>t);
+  $('#lyric-next').textContent=n?n[2]:'';
+}
+
+video.addEventListener('timeupdate',updateLyric);
+video.addEventListener('playing',()=>{status.textContent='';});
+video.addEventListener('waiting',()=>{status.textContent='缓冲中…';});
+video.addEventListener('error',()=>{if(video.getAttribute('src'))status.textContent='视频加载失败，请检查网络后重试。';});
+
+fetch('lyrics.json').then(r=>r.json()).then(d=>{rows=d;updateLyric();}).catch(()=>{});
+
+for(const p of document.querySelectorAll('[data-photo]')){
+  p.addEventListener('click',()=>{
+    const src=p.dataset.photo;
+    $('#photo-large').src=src;
+    const save=$('#save-photo'); save.href=src; save.setAttribute('download',src.split('/').pop());
+    $('#lightbox').showModal();
+  });
+}
+$('#close-photo').onclick=()=>$('#lightbox').close();
+$('#lightbox').addEventListener('click',e=>{if(e.target===$('#lightbox'))$('#lightbox').close();});
+
+selectTrack(tracks[0]);
