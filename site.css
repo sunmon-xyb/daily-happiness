@@ -59,7 +59,11 @@ a{color:inherit;text-decoration:none}
 .lyric p{margin:0}
 #lyric-line{font-size:16px;color:var(--cream);letter-spacing:.02em}
 #lyric-next{margin-top:6px;font-size:13px;color:#a98571;min-height:1.2em}
-.lyric:has(#lyric-line:empty){display:none}
+#lyric-lines{display:flex;flex-direction:column;gap:2px}
+#lyric-lines p{margin:0;font-size:14.5px;line-height:2.05;color:#e6d0bd;letter-spacing:.04em}
+#lyric-lines p:first-child{color:#ffe2bb}
+#lyric-lines:empty{display:none}
+.lyric:has(#lyric-line:empty):has(#lyric-lines:empty){display:none}
 
 .tracks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
 .track{position:relative;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
