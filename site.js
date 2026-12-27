@@ -4,11 +4,57 @@ const tracks=[
  {id:'moment',title:'The Moment',city:'香港红磡',duration:'5:51',file:'media/the-moment.mp4',poster:'photos/moment.jpg',save:'The-Moment-香港红磡.mp4'},
  {id:'meet',title:'遇见',city:'香港',duration:'3:07',file:'media/meet.mp4',poster:'photos/meet.jpg',save:'遇见-香港.mp4'}
 ];
-const $=s=>document.querySelector(s), video=$('#player'), status=$('#video-status'), dl=$('#download');
+const $=s=>document.querySelector(s), status=$('#video-status'), dl=$('#download'), screen=$('.screen');
 const FAST_HOST='https://daily-happiness.traesite.cn';
 const BASE=location.hostname.endsWith('github.io')?FAST_HOST:'';
 const fileUrl=f=>BASE+'/'+f;
-let current=tracks[0], rows=[], version=0, fellBack=false;
+let video=$('#player'), current=tracks[0], rows=[], version=0, fellBack=false, retried=false, watchdog=0;
+
+function srcNow(){return fellBack?current.file:fileUrl(current.file);}
+
+function clearStatus(){clearTimeout(watchdog);status.textContent='';}
+
+function rebuildPlayer(url,autoplay){
+  const fresh=video.cloneNode(false);
+  video.replaceWith(fresh);
+  video=fresh;
+  bindVideo(video);
+  video.src=url; video.load();
+  if(autoplay){const p=video.play();if(p&&p.catch)p.catch(()=>{});}
+}
+
+function play(url,autoplay){
+  clearTimeout(watchdog);
+  if(video.getAttribute('src')!==url){
+    video.src=url; video.load();
+  }
+  if(autoplay){const p=video.play();if(p&&p.catch)p.catch(()=>{});}
+}
+
+function bindVideo(el){
+  el.addEventListener('timeupdate',updateLyric);
+  el.addEventListener('playing',()=>{clearStatus();retried=false;});
+  el.addEventListener('waiting',()=>{
+    status.textContent='缓冲中…';
+    clearTimeout(watchdog);
+    watchdog=setTimeout(()=>{
+      if(!video.paused&&video.readyState>=3){clearStatus();return;}
+      if(!retried){
+        retried=true;status.textContent='正在重连…';
+        play(srcNow(),true);
+      }else{
+        status.textContent='正在换播放器…';
+        rebuildPlayer(srcNow(),true);
+        setTimeout(()=>{if(!video.paused)clearStatus();},1500);
+      }
+    },8000);
+  });
+  el.addEventListener('error',()=>{
+    if(!el.getAttribute('src'))return;
+    if(BASE&&!fellBack){fellBack=true;status.textContent='';play(current.file,true);return;}
+    status.textContent='视频加载失败，点击曲目重新播放';
+  });
+}
 
 function renderTracks(){
   const root=$('#tracks'); root.replaceChildren();
@@ -24,27 +70,33 @@ function renderTracks(){
     const name=document.createElement('b'); name.textContent=t.title;
     const city=document.createElement('span'); city.className='chip'; city.textContent=t.city;
     info.append(name,city); b.append(cover,info);
-    b.addEventListener('click',()=>{selectTrack(t);document.querySelector('.screen').scrollIntoView({behavior:'smooth',block:'center'});});
+    b.addEventListener('click',()=>{
+      selectTrack(t,true);
+      screen.scrollIntoView({behavior:'smooth',block:'center'});
+    });
     root.append(b);
   }
 }
 
-function loadSource(){
-  const id=++version; fellBack=false;
-  video.pause(); video.removeAttribute('src'); video.poster=current.poster; video.load();
+function loadSource(autoplay){
+  ++version; fellBack=false; retried=false;
+  video.pause();
   status.textContent='';
-  video.src=fileUrl(current.file); video.load();
-  video.addEventListener('loadedmetadata',()=>{if(id===version)status.textContent='';},{once:true});
+  video.poster=current.poster;
+  video.src=srcNow();
+  video.load();
+  if(autoplay){const p=video.play();if(p&&p.catch)p.catch(()=>{status.textContent='点击播放按钮开始';});}
 }
 
-function selectTrack(t){
+function selectTrack(t,autoplay=false){
   current=t;
   $('#song-title').textContent=t.title;
   $('#song-city').textContent=t.city;
   dl.href=fileUrl(t.file); dl.setAttribute('download',t.save);
   $('#lyric-line').textContent=t.lyrics?'点击播放':'';
   $('#lyric-next').textContent='';
-  renderTracks(); loadSource();
+  renderTracks();
+  loadSource(autoplay);
 }
 
 function updateLyric(){
@@ -56,15 +108,7 @@ function updateLyric(){
   $('#lyric-next').textContent=n?n[2]:'';
 }
 
-video.addEventListener('timeupdate',updateLyric);
-video.addEventListener('playing',()=>{status.textContent='';});
-video.addEventListener('waiting',()=>{status.textContent='缓冲中…';});
-video.addEventListener('error',()=>{
-  if(!video.getAttribute('src'))return;
-  if(BASE&&!fellBack){fellBack=true;status.textContent='';video.src=current.file;video.load();return;}
-  status.textContent='视频加载失败，请检查网络后重试。';
-});
-
+bindVideo(video);
 fetch('lyrics.json').then(r=>r.json()).then(d=>{rows=d;updateLyric();}).catch(()=>{});
 
 for(const p of document.querySelectorAll('[data-photo]')){
@@ -78,4 +122,4 @@ for(const p of document.querySelectorAll('[data-photo]')){
 $('#close-photo').onclick=()=>$('#lightbox').close();
 $('#lightbox').addEventListener('click',e=>{if(e.target===$('#lightbox'))$('#lightbox').close();});
 
-selectTrack(tracks[0]);
+selectTrack(tracks[0],false);
