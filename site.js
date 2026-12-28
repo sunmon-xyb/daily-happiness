@@ -1,7 +1,7 @@
 const tracks=[
  {id:'daily',title:'平日快乐',city:'南京 10.26',duration:'4:40',file:'media/daily-mobile.mp4',poster:'photos/hero.jpg',save:'平日快乐-南京现场.mp4'},
  {id:'rain',title:'雨天',city:'广州 11.29',duration:'3:54',file:'media/rain.mp4',poster:'photos/rain.jpg',save:'雨天-广州现场.mp4'},
- {id:'meet',title:'遇见',city:'香港 2005',duration:'3:07',file:'media/meet.mp4',poster:'photos/meet.jpg',save:'遇见-香港2005.mp4'},
+ {id:'meet',title:'遇见',city:'北京 6.15',duration:'3:17',file:'media/meet.mp4',poster:'photos/meet.jpg',save:'遇见-北京2025.mp4'},
  {id:'moment',title:'The Moment',city:'香港红磡',duration:'5:51',file:'media/the-moment.mp4',poster:'photos/moment.jpg',save:'The-Moment-香港红磡.mp4'}
 ];
 const $=s=>document.querySelector(s), status=$('#video-status'), dl=$('#download'), screen=$('.screen'), panel=$('#lyric-panel');
