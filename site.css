@@ -29,10 +29,9 @@ a{color:inherit;text-decoration:none}
 
 .hero{position:relative;height:min(82vw,560px);min-height:330px;overflow:hidden;display:flex;align-items:flex-end}
 .hero-bg{position:absolute;inset:0;
-  background:linear-gradient(0deg,#1d1310f2 2%,#3a1f1a99 32%,#8a4a2e22 58%,#ffb07214 100%),
-  radial-gradient(64% 46% at 50% 100%,#ffb0725c,transparent 72%),
-  url(photos/hero-poster.jpg) 50% 62%/cover no-repeat,#2a1613;
-  filter:saturate(1.04) sepia(.06)}
+  background:linear-gradient(0deg,#1d1310f7 0%,#3a1f1ab3 32%,#7d3f2814 60%,#ffb0720d 100%),
+  url(photos/hero-poster.jpg) 50% 48%/cover no-repeat,#2a1613;
+  filter:saturate(1.02)}
 .hero-inner{position:relative;padding:0 22px 28px}
 .hero .lead{margin:0 0 8px;font-size:13px;letter-spacing:.3em;color:#ffcf9acc}
 .hero h1{margin:0 0 22px;font:400 clamp(38px,11.5vw,86px)/1.12 "STXingkai","STKaiti","KaiTi",serif;letter-spacing:.06em;
