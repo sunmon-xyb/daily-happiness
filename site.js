@@ -4,7 +4,7 @@ const tracks=[
  {id:'meet',title:'遇见',city:'北京 6.15',duration:'3:33',file:'media/meet.mp4',poster:'photos/meet.jpg',save:'遇见-北京2025.mp4'},
  {id:'moment',title:'The Moment',city:'香港红磡',duration:'5:51',file:'media/the-moment.mp4',poster:'photos/moment.jpg',save:'The-Moment-香港红磡.mp4'}
 ];
-const $=s=>document.querySelector(s), status=$('#video-status'), dl=$('#download'), screen=$('.screen'), panel=$('#lyric-panel');
+const $=s=>document.querySelector(s), status=$('#video-status'), dl=$('#download'), screen=$('.screen'), panel=$('#lyric-panel'), sposter=$('#screen-poster');
 const FAST_HOST='https://daily-happiness.traesite.cn';
 const BASE=location.hostname.endsWith('github.io')?FAST_HOST:'';
 const fileUrl=f=>BASE+'/'+f;
@@ -28,7 +28,7 @@ function play(url,autoplay){
 
 function bindVideo(el){
   el.addEventListener('timeupdate',updateLyric);
-  el.addEventListener('playing',()=>{clearStatus();retried=false;});
+  el.addEventListener('playing',()=>{clearStatus();retried=false;screen.classList.add('playing');});
   el.addEventListener('waiting',()=>{
     status.textContent='缓冲中…';
     clearTimeout(watchdog);
@@ -75,6 +75,7 @@ function loadSource(autoplay){
 
 function selectTrack(t,autoplay=false){
   current=t;
+  sposter.src=t.poster; screen.classList.remove('playing');
   $('#song-title').textContent=t.title;
   $('#song-city').textContent=t.city;
   dl.href=fileUrl(t.file); dl.setAttribute('download',t.save);
